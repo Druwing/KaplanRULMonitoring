@@ -1,0 +1,8 @@
+# Mesmas versões do treino (o .joblib depende delas) — conferir models/model_card.json
+scikit-learn==1.9.1
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+joblib==1.6.0
+fastapi>=0.110
+uvicorn>=0.29

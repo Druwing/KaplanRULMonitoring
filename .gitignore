@@ -1,0 +1,5 @@
+.env
+models/*.joblib
+data/*.csv.gz
+__pycache__/
+.venv/

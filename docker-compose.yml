@@ -1,0 +1,76 @@
+# Monitoramento do RUL da bucha Kaplan: simulador → inferência → integrações (AWS/LLM) → dashboard
+name: kaplan-rul-monitoring
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  inference:
+    build: { context: ., dockerfile: services/inference/Dockerfile }
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MODEL_DIR: /models
+      LOG_DIR: /runtime/logs
+      INTEGRATIONS_URL: http://integrations:8001
+      RISK_THRESHOLD_HOURS: ${RISK_THRESHOLD_HOURS:-720}
+      CRITICAL_THRESHOLD_HOURS: ${CRITICAL_THRESHOLD_HOURS:-168}
+    volumes:
+      - ./models:/models:ro
+      - runtime:/runtime
+    ports: ["127.0.0.1:8000:8000"]   # API (opcional, para depuração: /docs)
+    depends_on:
+      integrations: { condition: service_healthy }
+
+  integrations:
+    build: { context: ., dockerfile: services/integrations/Dockerfile }
+    restart: unless-stopped
+    logging: *logging
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INTEGRATION_MODE: ${INTEGRATION_MODE:-local}
+      LOG_DIR: /runtime/logs
+      RUNTIME_DIR: /runtime
+      RISK_THRESHOLD_HOURS: ${RISK_THRESHOLD_HOURS:-720}
+      CRITICAL_THRESHOLD_HOURS: ${CRITICAL_THRESHOLD_HOURS:-168}
+    volumes:
+      - runtime:/runtime
+    ports: ["127.0.0.1:8001:8001"]
+
+  sensor-simulator:
+    build: { context: ., dockerfile: services/sensor_simulator/Dockerfile }
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      REPLAY_FILE: /data/dados_replay_teste.csv.gz
+      INFERENCE_URL: http://inference:8000
+      LOG_DIR: /runtime/logs
+      TICK_SECONDS: ${TICK_SECONDS:-2}
+      ROWS_PER_TICK: ${ROWS_PER_TICK:-12}
+      UNITS: ${UNITS:-}
+      LOOP: ${LOOP:-true}
+    volumes:
+      - ./data:/data:ro
+      - runtime:/runtime
+    depends_on:
+      inference: { condition: service_healthy }
+
+  dashboard:
+    build: { context: ., dockerfile: services/dashboard/Dockerfile }
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      INFERENCE_URL: http://inference:8000
+      INTEGRATIONS_URL: http://integrations:8001
+      LOG_DIR: /runtime/logs
+    volumes:
+      - runtime:/runtime:ro
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      inference: { condition: service_started }
+
+volumes:
+  runtime:

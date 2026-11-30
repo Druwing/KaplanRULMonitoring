@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SomenteInvocarALambda",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:aws:lambda:REGIAO:ID-DA-CONTA:function:kaplan-rul-ingest"
+    }
+  ]
+}

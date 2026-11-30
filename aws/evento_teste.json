@@ -1,0 +1,11 @@
+{
+  "reset_state": true,
+  "events": [
+    {"event_id": "teste-1", "unit_id": "Turbine_2-TESTE", "turbine": "Turbine_2",
+     "sim_elapsed_hours": 100.0, "rul_predicted_hours": 2500.0, "synthetic_data": true},
+    {"event_id": "teste-2", "unit_id": "Turbine_2-TESTE", "turbine": "Turbine_2",
+     "sim_elapsed_hours": 102.0, "rul_predicted_hours": 650.0, "rul_p05_hours": 420.0,
+     "rul_p95_hours": 1500.0, "vibration_rms_mm_s": 3.1, "bearing_temp_C": 41.2,
+     "radial_displacement_um": 530.0, "Glycerol": 1, "synthetic_data": true}
+  ]
+}
