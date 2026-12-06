@@ -27,6 +27,22 @@ flowchart LR
 | `integrations` | FastAPI. Entrega lotes de eventos à Lambda e guarda o nível oficial de risco e os alertas | 127.0.0.1:8001 |
 | `dashboard` | Streamlit. Métricas em tempo real e logs de todos os serviços | **127.0.0.1:8501** |
 
+## Pré-requisitos
+
+O modelo treinado e os dados de replay **não vêm no Git** (`models/*.joblib` e `data/*.csv.gz` estão no `.gitignore`). Antes do `docker compose up`:
+
+1. Treine o modelo no repositório [`KaplanRULPredictionModel`](https://github.com/Druwing/KaplanRULPredictionModel) (`python main.py`), usando as **mesmas versões de bibliotecas** do `models/model_card.json` (scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1), ou receba a pasta `outputs/realistic/servico/` pronta.
+2. Importe o pacote para este projeto:
+   - Linux, macOS, WSL ou Git Bash: `scripts/importar_pacote.sh ../KaplanRULPredictionModel`
+   - Windows PowerShell: `powershell -ExecutionPolicy Bypass -File scripts\importar_pacote.ps1`
+3. No Windows, abra o Docker Desktop e espere "Engine running" antes de subir os serviços.
+
+Problemas frequentes:
+
+- **Docker não conecta (`dockerDesktopLinuxEngine`)**: o Docker Desktop não está aberto.
+- **O `.env` parece ignorado**: uma variável definida na sessão do PowerShell tem prioridade sobre o arquivo. Confira com `docker compose config | Select-String INTEGRATION_MODE` e, se preciso, `Remove-Item Env:INTEGRATION_MODE`.
+- **Mudou o `.env` e nada mudou**: recrie o serviço com `docker compose up -d --force-recreate integrations`.
+
 ## Como rodar
 
 Requisitos: Docker com Compose v2 e o pacote do modelo.

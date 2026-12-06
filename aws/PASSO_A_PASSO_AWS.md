@@ -72,7 +72,7 @@ Sem a chave, o sistema continua funcionando: o alerta é enviado com um resumo p
    - Em **Permissions**, deixe **Create a new role with basic Lambda permissions** (dá acesso ao CloudWatch Logs).
    - **Create function**.
 2. Aba **Code**: abra `lambda_function.py`, apague o conteúdo, cole **todo** o conteúdo de [`aws/lambda_function.py`](lambda_function.py) e clique em **Deploy**. O arquivo tem o mesmo nome do padrão do console, então o handler `lambda_function.lambda_handler` já funciona.
-3. **Configuration → General configuration → Edit**: **Timeout** de 30 s (a chamada ao LLM leva alguns segundos) e **Memory** de 256 MB → **Save**.
+3. **Configuration → General configuration → Edit**: **Timeout** de 45 s (a chamada ao LLM leva alguns segundos) e **Memory** de 256 MB → **Save**.
 4. **Configuration → Environment variables → Edit → Add**:
 
    | Key | Value |
@@ -153,8 +153,8 @@ Com `LOOP=true` o replay se repete indefinidamente. Para economizar, use `LOOP=f
 
 1. **IAM → Users → kaplan-rul-cliente → Security credentials**: desative e exclua a access key.
 2. Exclua a função Lambda, o tópico SNS (e a assinatura) e o bucket S3 (esvazie antes com **Empty**).
-4. No projeto: `docker compose down -v` remove containers e o volume de logs.
-3. Revogue a chave no Google AI Studio.
+3. No projeto: `docker compose down -v` remove containers e o volume de logs.
+4. Revogue a chave no Google AI Studio.
 
 ## Problemas comuns
 
@@ -168,3 +168,6 @@ Com `LOOP=true` o replay se repete indefinidamente. Para economizar, use `LOOP=f
 | `llm_source: regras (Gemini HTTP 429 ...)` | cota gratuita do Gemini excedida: aguarde ou reduza alertas |
 | Dashboard sem dados | veja `docker compose logs sensor-simulator inference`; confira se `models/` e `data/` foram importados (`scripts/importar_pacote.sh`) |
 | Erros de integração no dashboard | aba **Logs**, filtro `integrations` / `ERROR`: o texto mostra a resposta da AWS |
+| `Invalid bucket name "... "` na Lambda | Espaço no começo ou no fim do valor de uma variável de ambiente (ex.: `S3_BUCKET`). Reedite a variável e apague o espaço |
+| `llm_source: regras (The read operation timed out)` ou `Gemini HTTP 503` | O Gemini demorou ou estava sobrecarregado. O alerta sai com o resumo por regras; tente de novo ou troque `GEMINI_MODEL` |
+| `docker compose config` mostra `INTEGRATION_MODE: local` com `aws` no `.env` | Uma variável da sessão do PowerShell sobrepõe o `.env`. Rode `Remove-Item Env:INTEGRATION_MODE` e recrie o serviço |
